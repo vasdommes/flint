@@ -14,6 +14,7 @@ RUN apk add \
     automake \
     cmake \
     g++ \
+    git \
     gmp-dev \
     libtool \
     make \
@@ -33,7 +34,13 @@ RUN host=${host:-$(uname -m)-linux-musl} && \
     make -j $(expr $(nproc) + 1) check  && \
     make -j`nproc` install
 
-# Take only FLINT headers and binaries + load necessary dynamic libraries
+# FLINT's licenses, with a link to the exact source.
+RUN licenses=/usr/local/share/licenses/flint && \
+    mkdir -p $licenses && \
+    cp COPYING COPYING.LESSER THIRD-PARTY-NOTICES $licenses/ && \
+    echo "https://github.com/vasdommes/flint/tree/$(git rev-parse HEAD || echo docker-main)" > $licenses/SOURCE
+
+# Take only FLINT headers, binaries and licenses + load necessary dynamic libraries
 FROM alpine:3.24 AS install
 RUN apk add \
     gmp \
@@ -44,3 +51,4 @@ RUN apk add \
 COPY --from=build /usr/local/bin /usr/local/bin
 COPY --from=build /usr/local/include /usr/local/include
 COPY --from=build /usr/local/lib /usr/local/lib
+COPY --from=build /usr/local/share/licenses /usr/local/share/licenses
