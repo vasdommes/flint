@@ -193,6 +193,23 @@ reduced if $f$ is not). `qfb_pow_with_root` takes $L = \lfloor
 of the inverse form (`qfb_inverse`).
 :::
 
+## Representing an integer by a form {#cornacchia}
+
+::: function
+int qfb_cornacchia(fmpz_t t, fmpz_t v, const fmpz_t n, slong D, const fmpz_t sqrtD)
+
+Solves $t^2 + |D| v^2 = 4n$ for $t, v \ge 0$ by the modified Cornacchia
+algorithm [@Coh1996, Algorithm 1.5.3], which is the representation of
+$4n$ by the principal form of the discriminant $D < 0$. Takes a square
+root `sqrtD` of $D$ modulo $n$, which the caller must supply; $n$ must be
+odd and coprime to $D$. Returns 1 on success and 0 if there is no
+solution, or if $n$ is composite and the algorithm fails.
+
+This is the norm equation that gives the trace of an elliptic curve with
+complex multiplication by the order of discriminant $D$, and it is used
+by [](ecpp) and by `gr_ec_cardinality_cm`.
+:::
+
 ## Order and exponent {#exponent}
 
 ::: function
@@ -238,9 +255,10 @@ dividing imprimitive prime forms by their content.
 int qfb_exponent_grh(fmpz_t exponent, fmpz_t n, ulong B1, ulong B2_sqrt)
 
 As `qfb_exponent`, but uses the prime forms of all primes $p < 6 \log^2
-|n|$ that split or ramify. Assuming the generalised Riemann hypothesis,
-these generate the class group [@Bach1990], [@BD1992], so the result is
-the exponent of the class group if the function returns 1.
+|n|$ that split or ramify. These generate the class group by Bach's
+theorem [@Bach1990], [@BD1992], which relies on the extended Riemann
+hypothesis, taken as proved in FLINT ([](guide/correctness/guarantees#grh)), so the result is the exponent
+of the class group if the function returns 1.
 :::
 
 ## Hash tables {#hash}

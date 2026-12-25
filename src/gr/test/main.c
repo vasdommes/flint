@@ -25,6 +25,7 @@
 #include "t-complex.c"
 #include "t-debug.c"
 #include "t-dirichlet.c"
+#include "t-ec.c"
 #include "t-fmpq.c"
 #include "t-fmpq_mpoly.c"
 #include "t-fmpq_poly.c"
@@ -62,6 +63,7 @@
 #include "t-polynomial_nmod8.c"
 #include "t-psl2z.c"
 #include "t-qqbar.c"
+#include "t-set_other.c"
 #include "t-vector_acb.c"
 #include "t-vector_arb.c"
 #include "t-vector_fmpz.c"
@@ -82,6 +84,7 @@ test_struct tests[] =
     TEST_FUNCTION(gr_complex),
     TEST_FUNCTION(gr_debug),
     TEST_FUNCTION(gr_dirichlet),
+    TEST_FUNCTION(gr_ec),
     TEST_FUNCTION(gr_fmpq),
     TEST_FUNCTION(gr_fmpq_mpoly),
     TEST_FUNCTION(gr_fmpq_poly),
@@ -119,6 +122,7 @@ test_struct tests[] =
     TEST_FUNCTION(gr_polynomial_nmod8),
     TEST_FUNCTION(gr_psl2z),
     TEST_FUNCTION(gr_qqbar),
+    TEST_FUNCTION(gr_set_other),
     TEST_FUNCTION(gr_vector_acb),
     TEST_FUNCTION(gr_vector_arb),
     TEST_FUNCTION(gr_vector_fmpz),

@@ -3,6 +3,7 @@ title: References
 ---
 
 [AbbottBronsteinMulders1999]: Fast deterministic computation of determinants of dense matrices, ACM International Symposium on Symbolic and Algebraic Computation (1999)
+[Akh2017]: P. Akhilesh, "Double tails of multiple zeta values", Journal of Number Theory 170 (2017), 228-249, https://arxiv.org/abs/2105.12156
 [Apostol1997]: Apostol, Tom : Modular functions and Dirichlet series in number theory, Springer (1997)
 [Ari2011]: J. Arias de Reyna, "High precision computation of Riemann’s zeta function by the Riemann-Siegel formula, I", Mathematics of Computation 80 (2011), 995-1009
 [Ari2012]: J. Arias de Reyna, "Programs for Riemann's zeta function", (J. A. J. van Vonderen, Ed.) *Leven met getallen : liber amicorum ter gelegenheid van de pensionering van Herman te Riele* CWI (2012) 102-112, https://ir.cwi.nl/pub/19724
@@ -10,8 +11,10 @@ title: References
 [Arn2010]: J. Arndt, *Matters Computational*, Springer (2010), https://www.jjj.de/fxt/#fxtbook
 [Arn2012]: J. Arndt, "On computing the generalized Lambert series", https://arxiv.org/abs/1202.6525
 [ArnoldMonagan2011]: Arnold, Andrew and Monagan, Michael : Calculating cyclotomic polynomials, Mathematics of Computation 80:276 (2011) 2359--2379
+[BBBL2001]: J. M. Borwein, D. M. Bradley, D. J. Broadhurst and P. Lisoněk, "Special values of multiple polylogarithms", Transactions of the American Mathematical Society 353 (2001), 907-941, https://arxiv.org/abs/math/9910045
 [BBC1997]: D. H. Bailey, J. M. Borwein and R. E. Crandall, "On the Khintchine constant", Mathematics of Computation 66 (1997) 417-431
 [BBC2000]: J. Borwein, D. M. Bradley and R. E. Crandall, "Computational strategies for the Riemann zeta function", Journal of Computational and Applied Mathematics 121 (2000) 247-296
+[BBG2024]: A. A. Buchheit, J. K. Busse and R. Gutendorf, "Computation and properties of the Epstein zeta function with high-performance implementation in EpsteinLib", preprint (2024), https://arxiv.org/abs/2412.16317
 [BBK2014]: D. H. Bailey, J. M. Borwein and A. D. Kaiser. "Automated simplification of large symbolic expressions". Journal of Symbolic Computation Volume 60, January 2014, Pages 120-136. https://doi.org/10.1016/j.jsc.2013.09.001
 [BD1992]: D. Buchmann and S. Düllmann. "Distributed class group computation." Informatik: Festschrift zum 60. Geburtstag von Günter Hotz (1992): 69-79.
 [BF2020]: F. Beukers and J. Forsgård. "Gamma-evaluations of hypergeometric series". Preprint, 2020. https://arxiv.org/abs/2004.08117
@@ -47,8 +50,10 @@ title: References
 [Chen2003]: Zhuo Chen and John Greene : Some Comments on Baillie--PSW Pseudoprimes, The Fibonacci Quarterly 41:4 (2003) 334--344
 [Cho1999]: T. Chow. "What is a closed-form number?". The American Mathematical Monthly Volume 106, 1999 - Issue 5. https://doi.org/10.1080/00029890.1999.12005066
 [Coh1996]: Cohen, Henri : A course in computational algebraic number theory, Springer, 1996
+[CohMiyOno1998]: H. Cohen, A. Miyaji and T. Ono, "Efficient elliptic curve exponentiation using mixed coordinates", Advances in Cryptology (ASIACRYPT 1998), LNCS 1514, 51-65
 [Coh2000]: H. Cohen. *Advanced topics in computational number theory*. Springer, 2000. https://doi.org/10.1007/978-1-4419-8489-0
 [Col1971]: Collins, George E. : The Calculation of Multivariate Polynomial Resultants, SYMSAC '71, ACM 1971 212--222
+[Cra1999]: R. E. Crandall, "New representations for the Madelung constant", Experimental Mathematics 8 (1999), 367-379
 [CraPom2005]: R. Crandall and C. Pomerance, *Prime Numbers: A Computational Perspective*, second edition, Springer (2005).
 [DHBHS2004]: B. Deconinck, M. Heil, A. Bobenko, M. van Hoeij, and M. Schmies, "Computing Riemann theta functions", Math. Comp. 73:247 (2004), 1417--1442. https://arxiv.org/abs/nlin/0206009
 [Dix1982]: J. D. Dixon, "Exact solution of linear equations using p-adic expansions", Numerische Mathematik 40 (1982) 137-141
@@ -60,11 +65,15 @@ title: References
 [EHJ2016]: A. Enge, W. Hart and F. Johansson, "Short addition sequences for theta functions", preprint (2016), https://arxiv.org/abs/1608.06810
 [Enge2024]: A. Enge, "FastECPP over MPI", Mathematical Software - ICMS 2024: 8th International Conference, Durham, UK, July 22-25, 2024, Proceedings, Springer-Verlag, Berlin, Heidelberg, 36-45. https://doi.org/10.1007/978-3-031-64529-7_4
 [EngeCM]: A. Enge, CM - a library for the computation of class polynomials and elliptic curve primality proving, https://www.multiprecision.org/cm/
+[Gee1999]: A. Gee, "Class invariants by Shimura's reciprocity law", Journal de Théorie des Nombres de Bordeaux 11 (1999), 45-72
+[HanrotMorain2001]: G. Hanrot and F. Morain, "Solvability by radicals from an algorithmic point of view", Proceedings of ISSAC 2001, ACM (2001), 175-182, https://doi.org/10.1145/384101.384125
+[IrelandRosen1990]: K. Ireland and M. Rosen, "A Classical Introduction to Modern Number Theory", 2nd edition, Graduate Texts in Mathematics 84, Springer (1990)
 [EngeMorain2003]: A. Enge and F. Morain, "Fast decomposition of polynomials with known Galois group", Applied Algebra, Algebraic Algorithms and Error-Correcting Codes (AAECC-15), LNCS 2643, Springer (2003), 254-264
 [FKMW2004]: J. Franke, T. Kleinjung, F. Morain and T. Wirth, "Proving the primality of very large numbers with fastECPP", Algorithmic Number Theory (ANTS-VI), LNCS 3076, Springer (2004), 194-207
 [Morain2007]: F. Morain, "Implementing the asymptotically fast version of the elliptic curve primality proving algorithm", Mathematics of Computation 76 (2007), 493-505
 [PARI]: The PARI Group, PARI/GP, https://pari.math.u-bordeaux.fr/ ; the `primecert` implementation of FastECPP is by Jared Asuncion
 [Schertz2002]: R. Schertz, "Weber's class invariants revisited", Journal de Theorie des Nombres de Bordeaux 14 (2002), 325-343
+[Yam2013]: S. Yamamoto, "Interpolation of multiple zeta and zeta-star values", Journal of Algebra 385 (2013), 102-114, https://arxiv.org/abs/1203.1118
 [YuiZagier1997]: N. Yui and D. Zagier, "On the singular values of Weber modular functions", Mathematics of Computation 66 (1997), 1645-1662
 [EM2004]: O. Espinosa and V. Moll, "A generalized polygamma function", Integral Transforms and Special Functions (2004), 101-115.
 [EK2025]: N. D. Elkies and J. Kieffer, "A uniform quasi-linear time algorithm for evaluating theta functions in any dimension", in preparation.
@@ -73,6 +82,7 @@ title: References
 [FieHof2014]: Fieker C. and Hofmann T.: "Computing in quotients of rings of integers" LMS Journal of Computation and Mathematics, 17(A), 349-365
 [Fil1992]: S. Fillebrown, "Faster Computation of Bernoulli Numbers", Journal of Algorithms 13 (1992) 431-445
 [ForJan2015]: M. Forisek and J. Jancina, "Fast Primality Testing for Integers That Fit into a Machine Word", SOFSEM 2015, https://ceur-ws.org/Vol-1326/020-Forisek.pdf
+[FP1985]: U. Fincke and M. Pohst, "Improved methods for calculating vectors of short length in a lattice, including a complexity analysis", Mathematics of Computation 44 (1985), 463-471, https://doi.org/10.1090/S0025-5718-1985-0777278-8
 [GCL1992]: K. O. Geddes, S. R. Czapor and G. Labahn. *Algorithms for computer algebra*. Springer, 1992. https://doi.org/10.1007/b102438
 [GG2003]: J. von zur Gathen and J. Gerhard, *Modern Computer Algebra*, second edition, Cambridge University Press (2003)
 [GieLobSau1998]: M. Giesbrecht, A. Lobo and B. D. Saunders, "Certifying inconsistency of sparse linear systems", Proceedings of the 1998 International Symposium on Symbolic and Algebraic Computation (ISSAC) (1998) 113-119
@@ -81,11 +91,12 @@ title: References
 [GatSho1992]: J. von zur Gathen and V. Shoup, "Computing Frobenius maps and factoring polynomials", Computational Complexity 2 (1992), 187-224. https://doi.org/10.1007/BF01272074
 [Gas2018]: D. Gaspard, "Connection formulas between Coulomb wave functions" (2018), https://arxiv.org/abs/1804.10976
 [Gly2010]: D. G. Glynn, "The permanent of a square matrix", European Journal of Combinatorics, Volume 31, Issue 7, October 2010, Pages 1887-1891, https://doi.org/10.1016/j.ejc.2010.01.010
+[Gon2001]: A. B. Goncharov, "Multiple polylogarithms and mixed Tate motives", preprint (2001), https://arxiv.org/abs/math/0103059
 [Gos1974]: R. W. Gosper, "Acceleration of series", MIT AI Memo no.304, (March-1974). https://dspace.mit.edu/handle/1721.1/6088
 [Got1959]: E. Gottschling, "Explizite Bestimmung der Randflächen es Fundamentalbereiches der Modulgruppe zweiten Grades'', Math. Annalen 138 (1959), 103--124. https://doi.org/10.1007/BF01342938
 [GowWag2008]: Jason Gower and Sam Wagstaff : "Square form factoring" Math. Comp. 77, 2008, pp 551-588, https://doi.org/10.1090/S0025-5718-07-02010-8
-[GraMol2010]: N. Möller and T. Granlund, "Improved division by invariant integers", IEEE Transactions on Computers 60 (2011), 165–175, https://gmplib.org/~tege/division-paper.pdf
-[GraMon1994]: Törbjorn Granlund and Peter L. Montgomery : Division by Invariant Integers using Multiplication https://gmplib.org/~tege/divcnst-pldi94.pdf
+[GraMol2010]: N. Möller and T. Granlund, "Improved division by invariant integers", IEEE Transactions on Computers 60:2 (2011), 165–175, https://doi.org/10.1109/TC.2010.143, https://gmplib.org/~tege/division-paper.pdf
+[GraMon1994]: T. Granlund and P. L. Montgomery, "Division by invariant integers using multiplication", Proceedings of the ACM SIGPLAN 1994 Conference on Programming Language Design and Implementation (PLDI 1994), 61–72, https://doi.org/10.1145/178243.178249, https://gmplib.org/~tege/divcnst-pldi94.pdf
 [HJ2024]: J. van der Hoeven and F. Johansson, "Fast multiple precision exp(x) with precomputations", 2024 IEEE 31st Symposium on Computer Arithmetic (ARITH) (2024), https://hal.science/hal-04454093
 [Zun2025]: J. Zuniga, "Fast Ramanujan-type Series for Logarithms. Part I", 2025, https://arxiv.org/abs/2506.08245
 [Zun2025b]: J. Zuniga, "Fast Ramanujan-type Series for Logarithms. Part II", 2025, https://arxiv.org/abs/2506.10321
@@ -199,7 +210,7 @@ title: References
 [Zun2023b]: J. Zuniga, "Are these fast convergent series for log(2) and log(3) already known and proven?", https://math.stackexchange.com/q/4854073
 [vHP2012]: M. van Hoeij and V. Pal. "Isomorphisms of algebraic number fields". Journal de Théorie des Nombres de Bordeaux, Vol. 24, No. 2 (2012), pp. 293-305. https://doi.org/10.2307/43973105
 [vdH1995]: J. van der Hoeven, "Automatic numerical expansions". Proc. of the conference Real numbers and computers (1995), 261-274. https://www.texmacs.org/joris/ane/ane-abs.html
-[vdH2004]: J. van der Hoeven, "Truncated FFTs", ISSAC 2004 notes, https://www.texmacs.org/joris/issac04/issac04.html
+[vdH2004]: J. van der Hoeven, "The truncated Fourier transform and applications", Proceedings of the 2004 International Symposium on Symbolic and Algebraic Computation (ISSAC 2004), 290–296, https://doi.org/10.1145/1005285.1005327
 [vdH2006]: J. van der Hoeven, "Computations with effective real numbers". Theoretical Computer Science, Volume 351, Issue 1, 14 February 2006, Pages 52-60. https://doi.org/10.1016/j.tcs.2005.09.060
 [Bar1987]: P. Barrett, "Implementing the Rivest Shamir and Adleman public key encryption algorithm on a standard digital signal processor", Advances in Cryptology – CRYPTO '86, LNCS 263 (1987), 311–323
 [Bre1980]: R. P. Brent, "An improved Monte Carlo factorization algorithm", BIT 20 (1980), 176–184
@@ -207,8 +218,9 @@ title: References
 [Hur2022]: J. Hurchalla, "An improved integer modular multiplicative inverse (modulo 2^w)", preprint (2022), https://arxiv.org/abs/2204.04342
 [LKK2019]: D. Lemire, O. Kaser and N. Kurz, "Faster remainder by direct computation: applications to compilers and software libraries", Software: Practice and Experience 49 (2019), 953–970, https://arxiv.org/abs/1902.01961
 [Mon1985]: P. L. Montgomery, "Modular multiplication without trial division", Mathematics of Computation 44 (1985), 519–521
-[Sho2021]: V. Shoup, "Arithmetic software libraries", chapter 9 of *Computational Cryptography*, Cambridge University Press (2021), https://doi.org/10.1017/9781108854207.012
+[Sho2021]: V. Shoup, "Arithmetic software libraries", chapter 9 of *Computational Cryptography* (J. W. Bos and M. Stam, eds.), Cambridge University Press (2021), https://doi.org/10.1017/9781108854207.012
 [BA2008]: H.-J. Boehm and S. V. Adve, "Foundations of the C++ concurrency memory model", Proceedings of the 29th ACM SIGPLAN Conference on Programming Language Design and Implementation (PLDI 2008), 68–78
+[BerSmooth2004]: D. J. Bernstein, "How to find smooth parts of integers", draft (2004), https://cr.yp.to/papers.html#smoothparts
 [Ber2008]: D. J. Bernstein, "Fast multiplication and its applications", in *Algorithmic Number Theory*, MSRI Publications 44 (2008), 325–384
 [BGS2007]: A. Bostan, P. Gaudry and É. Schost, "Linear recurrences with polynomial coefficients and application to integer factorization and Cartier–Manin operator", SIAM Journal on Computing 36 (2007), 1777–1806
 [BLS1975]: J. Brillhart, D. H. Lehmer and J. L. Selfridge, "New primality criteria and factorizations of 2^m ± 1", Mathematics of Computation 29 (1975), 620–647
@@ -223,6 +235,7 @@ title: References
 [Pol1975]: J. M. Pollard, "A Monte Carlo method for factorization", BIT 15 (1975), 331–334
 [PSW1980]: C. Pomerance, J. L. Selfridge and S. S. Wagstaff, Jr., "The pseudoprimes to 25·10^9", Mathematics of Computation 35 (1980), 1003–1026
 [Rab1980]: M. O. Rabin, "Probabilistic algorithm for testing primality", Journal of Number Theory 12 (1980), 128–138
+[RubSil2010]: K. Rubin and A. Silverberg, "Choosing the correct elliptic curve in the CM method", Mathematics of Computation 79 (2010), 545–561
 [Sch1985]: R. Schoof, "Elliptic curves over finite fields and the computation of square roots mod p", Mathematics of Computation 44 (1985), 483–494
 [Sch1995]: R. Schoof, "Counting points on elliptic curves over finite fields", Journal de Théorie des Nombres de Bordeaux 7 (1995), 219–254
 [ShaSor1993]: J. Shallit and J. Sorenson, "A binary algorithm for the Jacobi symbol", ACM SIGSAM Bulletin 27 (1993), 4–11

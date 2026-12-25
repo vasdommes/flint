@@ -34,8 +34,8 @@ nmod_mat_lu_classical_delayed_1(slong * P, nmod_mat_t A, int rank_check)
     unreduced_fits_halflimb = unreduced_bound < UWORD(1) << (FLINT_BITS / 2);
     reduced_fits_quarterlimb = NMOD_BITS(mod) <= FLINT_BITS / 4;
 
-    ulong npre = n_barrett_precomp(mod.n);
-    ulong npre2 = n_lemire_precomp(mod.n);
+    ulong npre = n_barrett_precomp_preinv(mod.n, mod.ninv);
+    ulong npre2 = n_lemire_precomp_preinv(mod.n, mod.ninv);
 
 #define a(ii, jj) (aa[(ii) * stride + (jj)])
 
@@ -181,7 +181,7 @@ nmod_mat_lu_classical_delayed_2(slong * P, nmod_mat_t A, int rank_check)
     int halflimb;
     int high_reduced = 0;
 
-    halflimb = (mod.n <= (UWORD(1) << (FLINT_BITS / 2)));
+    halflimb = NMOD_IS_HALFLIMB(mod);
 
     if (!halflimb)
     {
@@ -192,10 +192,10 @@ nmod_mat_lu_classical_delayed_2(slong * P, nmod_mat_t A, int rank_check)
             high_reduced = 1;
     }
 
-    ulong qlo = 0, qhi = 0;
+    ulong qlo = 0, qhi = 0, b1, b2;
 
     if (!high_reduced)
-        n_ll_rem_l_precomp(&qhi, &qlo, mod.n);
+        n_ll_barrett_precomp_preinv(&qhi, &qlo, &b1, &b2, mod.n, mod.ninv);
 
     while (row < nrows && col < ncols)
     {
@@ -209,7 +209,7 @@ nmod_mat_lu_classical_delayed_2(slong * P, nmod_mat_t A, int rank_check)
             else
             {
                 for (j = row; j < nrows; j++)
-                    a(j, col) = n_ll_rem_l_nonfullword(UNREDUCED_HI(j, col), UNREDUCED_LO(j, col), mod.n, qhi, qlo);
+                    a(j, col) = n_ll_mod_barrett(UNREDUCED_HI(j, col), UNREDUCED_LO(j, col), mod.n, qhi, qlo);
             }
         }
 
@@ -260,7 +260,7 @@ nmod_mat_lu_classical_delayed_2(slong * P, nmod_mat_t A, int rank_check)
                     ulong hi, lo;
                     lo = UNREDUCED_LO(row, j);
                     hi = UNREDUCED_HI(row, j);
-                    a(row, j) = n_ll_rem_l_nonfullword(UNREDUCED_HI(pivot_row, j), UNREDUCED_LO(pivot_row, j), mod.n, qhi, qlo);
+                    a(row, j) = n_ll_mod_barrett(UNREDUCED_HI(pivot_row, j), UNREDUCED_LO(pivot_row, j), mod.n, qhi, qlo);
                     UNREDUCED_LO(pivot_row, j) = lo;
                     UNREDUCED_HI(pivot_row, j) = hi;
                 }
@@ -277,7 +277,7 @@ nmod_mat_lu_classical_delayed_2(slong * P, nmod_mat_t A, int rank_check)
             else
             {
                 for (j = col + 1; j < ncols; j++)
-                    a(row, j) = n_ll_rem_l_nonfullword(UNREDUCED_HI(row, j), UNREDUCED_LO(row, j), mod.n, qhi, qlo);
+                    a(row, j) = n_ll_mod_barrett(UNREDUCED_HI(row, j), UNREDUCED_LO(row, j), mod.n, qhi, qlo);
             }
         }
 
@@ -351,24 +351,10 @@ nmod_mat_lu_classical_delayed_3(slong * P, nmod_mat_t A, int rank_check)
         }
     }
 
-    /* Special case for moduli close to 2^63. */
-    int fullword_limited = (mod.norm == 0) &&
-            mod.n < (UWORD(1) << (FLINT_BITS - 1)) + (UWORD(1) << (FLINT_BITS / 2 - 2));
-
-    ulong alpha1, alpha2;
-
-    if (fullword_limited)
-    {
-        alpha1 = -mod.n;               /* 2^FLINT_BITS */
-        alpha2 = 4 * alpha1 * alpha1;  /* 2^(2 FLINT_BITS) */
-    }
-    else
-    {
-        alpha1 = nmod_set_ui(UWORD(1) << (FLINT_BITS - 1), mod);
-        alpha1 = nmod_add(alpha1, alpha1, mod);    /* 2^FLINT_BITS */
-        alpha2 = nmod_mul(alpha1, alpha1, mod);    /* 2^(2 FLINT_BITS) */
-    }
-
+    /* the unreduced entries are below min(nrows, ncols) B^2; the case
+       without subtraction is tested out of the loops (faster with clang) */
+    nmod_red3_precomp_struct R3;
+    _nmod_red3_precomp_init(&R3, FLINT_MIN(nrows, ncols), mod);
 
     while (row < nrows && col < ncols)
     {
@@ -376,19 +362,17 @@ nmod_mat_lu_classical_delayed_3(slong * P, nmod_mat_t A, int rank_check)
         /* can be skipped on the first iteration */
         if (col != 0)
         {
-            if (fullword_limited)
+            if (R3.nosub)
             {
                 for (j = row; j < nrows; j++)
-                    a(j, col) = n_lll_rem_l_fullword_limited(UNREDUCED3_L2(j, col),
-                        UNREDUCED3_L1(j, col),
-                        UNREDUCED3_L0(j, col), mod, alpha2, alpha1);
+                    NMOD_RED3_FOLD_FULLWORD_NOSUB(a(j, col), UNREDUCED3_L2(j, col),
+                        UNREDUCED3_L1(j, col), UNREDUCED3_L0(j, col), R3.b1, R3.b2, mod);
             }
             else
             {
                 for (j = row; j < nrows; j++)
-                    a(j, col) = n_lll_rem_l(UNREDUCED3_L2(j, col),
-                        UNREDUCED3_L1(j, col),
-                        UNREDUCED3_L0(j, col), mod, alpha2, alpha1);
+                    a(j, col) = _nmod_red3_precomp(UNREDUCED3_L2(j, col),
+                        UNREDUCED3_L1(j, col), UNREDUCED3_L0(j, col), &R3, mod);
             }
         }
 
@@ -420,59 +404,41 @@ nmod_mat_lu_classical_delayed_3(slong * P, nmod_mat_t A, int rank_check)
             nmod_mat_swap_rows(A, P, row, pivot_row);
 
             /* swap rows in unreduced submatrix, and reduce new pivot row */
-            if (fullword_limited)
+            for (j = col + 1; j < ncols; j++)
             {
-                for (j = col + 1; j < ncols; j++)
-                {
-                    ulong t2, t1, t0;
-                    t0 = UNREDUCED3_L0(row, j);
-                    t1 = UNREDUCED3_L1(row, j);
-                    t2 = UNREDUCED3_L2(row, j);
+                ulong t2, t1, t0;
+                t0 = UNREDUCED3_L0(row, j);
+                t1 = UNREDUCED3_L1(row, j);
+                t2 = UNREDUCED3_L2(row, j);
 
-                    a(row, j) = n_lll_rem_l_fullword_limited(UNREDUCED3_L2(pivot_row, j),
-                                UNREDUCED3_L1(pivot_row, j),
-                                UNREDUCED3_L0(pivot_row, j), mod, alpha2, alpha1);
+                if (R3.nosub)
+                    NMOD_RED3_FOLD_FULLWORD_NOSUB(a(row, j), UNREDUCED3_L2(pivot_row, j),
+                            UNREDUCED3_L1(pivot_row, j),
+                            UNREDUCED3_L0(pivot_row, j), R3.b1, R3.b2, mod);
+                else
+                    a(row, j) = _nmod_red3_precomp(UNREDUCED3_L2(pivot_row, j),
+                            UNREDUCED3_L1(pivot_row, j),
+                            UNREDUCED3_L0(pivot_row, j), &R3, mod);
 
-                    UNREDUCED3_L0(pivot_row, j) = t0;
-                    UNREDUCED3_L1(pivot_row, j) = t1;
-                    UNREDUCED3_L2(pivot_row, j) = t2;
-                }
-            }
-            else
-            {
-                for (j = col + 1; j < ncols; j++)
-                {
-                    ulong t2, t1, t0;
-                    t0 = UNREDUCED3_L0(row, j);
-                    t1 = UNREDUCED3_L1(row, j);
-                    t2 = UNREDUCED3_L2(row, j);
-
-                    a(row, j) = n_lll_rem_l(UNREDUCED3_L2(pivot_row, j),
-                                UNREDUCED3_L1(pivot_row, j),
-                                UNREDUCED3_L0(pivot_row, j), mod, alpha2, alpha1);
-
-                    UNREDUCED3_L0(pivot_row, j) = t0;
-                    UNREDUCED3_L1(pivot_row, j) = t1;
-                    UNREDUCED3_L2(pivot_row, j) = t2;
-                }
+                UNREDUCED3_L0(pivot_row, j) = t0;
+                UNREDUCED3_L1(pivot_row, j) = t1;
+                UNREDUCED3_L2(pivot_row, j) = t2;
             }
         }
         else if (row != 0)
         {
             /* reduce current pivot row */
-            if (fullword_limited)
+            if (R3.nosub)
             {
                 for (j = col + 1; j < ncols; j++)
-                    a(row, j) = n_lll_rem_l_fullword_limited(UNREDUCED3_L2(row, j),
-                                UNREDUCED3_L1(row, j),
-                                UNREDUCED3_L0(row, j), mod, alpha2, alpha1);
+                    NMOD_RED3_FOLD_FULLWORD_NOSUB(a(row, j), UNREDUCED3_L2(row, j),
+                            UNREDUCED3_L1(row, j), UNREDUCED3_L0(row, j), R3.b1, R3.b2, mod);
             }
             else
             {
                 for (j = col + 1; j < ncols; j++)
-                    a(row, j) = n_lll_rem_l(UNREDUCED3_L2(row, j),
-                                UNREDUCED3_L1(row, j),
-                                UNREDUCED3_L0(row, j), mod, alpha2, alpha1);
+                    a(row, j) = _nmod_red3_precomp(UNREDUCED3_L2(row, j),
+                            UNREDUCED3_L1(row, j), UNREDUCED3_L0(row, j), &R3, mod);
             }
         }
 

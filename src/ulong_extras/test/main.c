@@ -23,6 +23,7 @@
 #include "t-CRT.c"
 #include "t-discrete_log_bsgs.c"
 #include "t-div2_preinv.c"
+#include "t-div_precomp.c"
 #include "t-divides.c"
 #include "t-divrem2_precomp.c"
 #include "t-divrem2_preinv.c"
@@ -62,10 +63,13 @@
 #include "t-is_strong_probabprime_precomp.c"
 #include "t-jacobi.c"
 #include "t-ll_is_prime.c"
+#include "t-ll_is_strong_probabprime.c"
+#include "t-ll_sqrtmod.c"
 #include "t-lll_mod_preinv.c"
 #include "t-ll_factor_ecm.c"
 #include "t-ll_factor_rho.c"
 #include "t-ll_mod_preinv.c"
+#include "t-ll_mod_barrett.c"
 #include "t-ll_small_powmod.c"
 #include "t-mod2_precomp.c"
 #include "t-mod2_preinv.c"
@@ -82,6 +86,7 @@
 #include "t-nextprime.c"
 #include "t-nonzero_sizeinbase10.c"
 #include "t-nth_prime_bounds.c"
+#include "t-randprime_mod.c"
 #include "t-urandint.c"
 #include "t-pow.c"
 #include "t-powmod2.c"
@@ -127,6 +132,7 @@ test_struct tests[] =
     TEST_FUNCTION(n_CRT),
     TEST_FUNCTION(n_discrete_log_bsgs),
     TEST_FUNCTION(n_div2_preinv),
+    TEST_FUNCTION(n_div_precomp),
     TEST_FUNCTION(n_divides),
     TEST_FUNCTION(n_divrem2_precomp),
     TEST_FUNCTION(n_divrem2_preinv),
@@ -166,10 +172,13 @@ test_struct tests[] =
     TEST_FUNCTION(n_is_strong_probabprime_precomp),
     TEST_FUNCTION(n_jacobi),
     TEST_FUNCTION(n_ll_is_prime),
+    TEST_FUNCTION(n_ll_is_strong_probabprime),
+    TEST_FUNCTION(n_ll_sqrtmod),
     TEST_FUNCTION(n_lll_mod_preinv),
     TEST_FUNCTION(n_ll_factor_ecm),
     TEST_FUNCTION(n_ll_factor_rho),
     TEST_FUNCTION(n_ll_mod_preinv),
+    TEST_FUNCTION(n_ll_mod_barrett),
     TEST_FUNCTION(n_ll_small_powmod),
     TEST_FUNCTION(n_mod2_precomp),
     TEST_FUNCTION(n_mod2_preinv),
@@ -186,6 +195,7 @@ test_struct tests[] =
     TEST_FUNCTION(n_nextprime),
     TEST_FUNCTION(n_nonzero_sizeinbase10),
     TEST_FUNCTION(n_nth_prime_bounds),
+    TEST_FUNCTION(n_randprime_mod),
     TEST_FUNCTION(n_urandint),
     TEST_FUNCTION(n_pow),
     TEST_FUNCTION(n_powmod2),

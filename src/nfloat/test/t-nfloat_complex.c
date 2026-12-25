@@ -36,7 +36,9 @@ TEST_FUNCTION_START(nfloat_complex, state)
 
         GR_IGNORE(gr_one(tol, ctx2));
         GR_IGNORE(gr_mul_2exp_si(tol, tol, -prec + 3, ctx2));
-        reps = (prec <= 256 ? 10000 : 1) * flint_test_multiplier();
+        /* (fewer than in the real test: the complex operations, compared
+           with acb, cost several times more) */
+        reps = (prec <= 256 ? 3000 : 1) * flint_test_multiplier();
         for (iter = 0; iter < reps; iter++)
         {
             gr_test_cmp_fun(ctx, (gr_method_binary_op_get_int) gr_cmp, ctx2, state, 0);
@@ -50,6 +52,7 @@ TEST_FUNCTION_START(nfloat_complex, state)
             gr_test_approx_unary_op(ctx, (gr_method_unary_op) gr_sqr, ctx2, tol, state, 0);
             gr_test_approx_unary_op(ctx, (gr_method_unary_op) gr_inv, ctx2, tol, state, 0);
             gr_test_approx_unary_op(ctx, (gr_method_unary_op) gr_abs, ctx2, tol, state, 0);
+            gr_test_approx_unary_op(ctx, (gr_method_unary_op) gr_abs2, ctx2, tol, state, 0);
 
             gr_test_approx_unary_op(ctx, (gr_method_unary_op) gr_re, ctx2, tol, state, 0);
             gr_test_approx_unary_op(ctx, (gr_method_unary_op) gr_im, ctx2, tol, state, 0);
@@ -61,7 +64,7 @@ TEST_FUNCTION_START(nfloat_complex, state)
 
         GR_IGNORE(gr_one(tol, ctx2));
         GR_IGNORE(gr_mul_2exp_si(tol, tol, -prec + 4, ctx2));
-        reps = (prec <= 256 ? 10000 : 100) * flint_test_multiplier();
+        reps = (prec <= 256 ? 3000 : 100) * flint_test_multiplier();
         for (iter = 0; iter < reps; iter++)
             gr_test_approx_dot(ctx, ctx2, 10, tol, state, 0);
 

@@ -202,8 +202,13 @@ $n$ (top bit set).
 
 ::: function
 ulong n_mod2_preinv(ulong a, ulong n, ulong ninv)
+ulong n_mod2_preinv_lazy(ulong a, ulong n, ulong ninv)
 
 Returns $a \bmod n$. No restrictions on $a$; $n \ne 0$.
+`n_mod2_preinv_lazy` skips the final correction: it returns a value
+congruent to $a$ modulo $n$ and smaller than $n + 2$, that is $a \bmod n$
+or, when $a \bmod n$ is $0$ or $1$, possibly $a \bmod n + n$. It is exact
+for $n \ge 2^{\bits - 1}$.
 :::
 
 ::: function
@@ -298,8 +303,35 @@ or $n$.
 
 ::: function
 ulong n_barrett_precomp(ulong n)
+ulong n_barrett_precomp_preinv(ulong n, ulong ninv)
 
-Returns the precomputed inverse for `n_mod_barrett`. Requires $n \ge 2$.
+Return the precomputed inverse for `n_mod_barrett`.
+`n_barrett_precomp` computes $\lfloor B/n \rfloor$ with one division and
+requires $n \ge 2$. `n_barrett_precomp_preinv` computes
+$\lfloor (B - 1)/n \rfloor$ from the inverse `ninv` of $n$ returned by
+`n_preinvert_limb` (also the `ninv` field of an `nmod_t`), without a
+division, for any $n \ge 1$. The two values differ only when $n$ is a
+power of two, where the second is one less, and both are valid for
+`n_mod_barrett`; for $n = 1$ the second is `UWORD_MAX`.
+:::
+
+::: function
+void n_ll_barrett_precomp_preinv(ulong * qhi, ulong * qlo, ulong * b1, ulong * b2, ulong n, ulong ninv)
+
+Sets $(\mathit{qhi}, \mathit{qlo})$ to the two words of
+$\lfloor B^2/n \rfloor$, $b_1$ to $B \bmod n$ and $b_2$ to $B^2 \bmod n$,
+from the inverse `ninv` of $n$ returned by `n_preinvert_limb`, with two
+division steps and no hardware division. Requires $n \ge 2$.
+:::
+
+::: function
+ulong n_ll_mod_barrett(ulong hi, ulong lo, ulong n, ulong qhi, ulong qlo)
+ulong n_lll_mod_barrett(ulong y2, ulong y1, ulong y0, ulong n, ulong qhi, ulong qlo, ulong b1, ulong b2)
+
+Return $(\mathit{hi} \, B + \mathit{lo}) \bmod n$ and
+$(y_2 B^2 + y_1 B + y_0) \bmod n$, with the constants of
+`n_ll_barrett_precomp_preinv`. No restrictions on the words; requires
+$2 \le n < 2^{\bits - 1}$.
 :::
 
 ::: function
@@ -313,8 +345,12 @@ support $n = 1$ if `npre` is set to `UWORD_MAX`.
 
 ::: function
 ulong n_lemire_precomp(ulong n)
+ulong n_lemire_precomp_preinv(ulong n, ulong ninv)
 
-Returns the precomputed inverse for `n_mod_lemire`. Requires $n \ge 1$.
+Return the precomputed inverse for `n_mod_lemire`, $\lfloor (B - 1)/n
+\rfloor + 1$ (zero for $n = 1$). Require $n \ge 1$.
+`n_lemire_precomp_preinv` computes the same value from the inverse `ninv`
+of $n$, as `n_barrett_precomp_preinv`, without a division.
 :::
 
 ::: function
@@ -323,6 +359,82 @@ ulong n_mod_lemire(ulong x, ulong n, ulong npre)
 Returns $x \bmod n$ using the method of Lemire, Kaser and Kurz
 [@LKK2019]. Only
 correct for $n, x < 2^{\bits / 2}$.
+:::
+
+### Division by an invariant word {#div-precomp}
+
+The following inline functions divide words by a fixed word $d \ge 1$ with
+a precomputed multiplier, by the method of Granlund and Montgomery
+[@GraMon1994] in the variant of Robison [@Rob2005] that needs no
+multiplier wider than a word. They are used for the digit shifts of
+[radix](radix), where $d$ is a power of the digit radix, and in the
+32-bit probable prime test.
+
+::: type
+n_div_precomp_struct
+n_div_precomp_t
+
+Precomputed data for division by $d$: the exponent $\ell =
+\lfloor \log_2 d \rfloor$ (field `e`), a multiplier `m` and a flag `c`.
+If $d$ is a power of two, $m = 0$. Otherwise, with
+$q = \lfloor 2^{\ell + \bits}/d \rfloor$, either $m = q + 1$ and $c = 0$
+(the *round-up* method, when it is exact for all words) or $m = q$ and
+$c = 1$ (the *round-down* method with an increment).
+:::
+
+::: function
+void n_div_precomp_init(n_div_precomp_t pre, ulong d)
+void n_div_precomp_init_preinv(n_div_precomp_t pre, ulong d, ulong dinv)
+
+Compute the data for division by $d \ge 1$. The second one takes `dinv` =
+`n_preinvert_limb(d)` and needs no division, since for $d$ not a power of
+two $\lfloor 2^{\ell + \bits}/d \rfloor$ is the constant
+`(dinv >> 1) | (UWORD(1) << (FLINT_BITS - 1))` of `NMOD_RED`
+([](algorithms/arithmetic/barrett#nmod)). The first one uses a two-word
+division where `n_preinvert_limb` does (`FLINT_PREINVERT_LIMB_USE_NATIVE`:
+a fast hardware divider), and otherwise calls the second one with
+`n_preinvert_limb(d)`.
+:::
+
+::: function
+ulong n_div_precomp(ulong x, const n_div_precomp_t pre)
+ulong n_div_precomp_bounded(ulong x, const n_div_precomp_t pre)
+ulong n_div_precomp_m0(ulong x, const n_div_precomp_t pre)
+ulong n_div_precomp_c0(ulong x, const n_div_precomp_t pre)
+ulong n_div_precomp_c1(ulong x, const n_div_precomp_t pre)
+ulong n_div_precomp_c1_bounded(ulong x, const n_div_precomp_t pre)
+
+Return $\lfloor x/d \rfloor$ for any word $x$: `n_div_precomp` selects
+the method from `pre`, and the other functions are the individual methods
+for callers that know the case: $x \gg \ell$ for a power of two ($m = 0$),
+$\lfloor xm / 2^{\bits} \rfloor \gg \ell$ for $c = 0$, and
+$\lfloor (x + 1) m / 2^{\bits} \rfloor \gg \ell$ for $c = 1$, where
+$x + 1$ saturates at $2^{\bits} - 1$. The `bounded` versions require
+$x \ne 2^{\bits} - 1$ and skip the saturation.
+:::
+
+::: function
+ulong n_rem_precomp(ulong x, ulong d, const n_div_precomp_t pre)
+ulong n_rem_precomp_bounded(ulong x, ulong d, const n_div_precomp_t pre)
+ulong n_rem_precomp_m0(ulong x, ulong d, const n_div_precomp_t pre)
+ulong n_rem_precomp_c0(ulong x, ulong d, const n_div_precomp_t pre)
+ulong n_rem_precomp_c1(ulong x, ulong d, const n_div_precomp_t pre)
+ulong n_rem_precomp_c1_bounded(ulong x, ulong d, const n_div_precomp_t pre)
+ulong n_divrem_precomp(ulong * r, ulong x, ulong d, const n_div_precomp_t pre)
+ulong n_divrem_precomp_bounded(ulong * r, ulong x, ulong d, const n_div_precomp_t pre)
+ulong n_divrem_precomp_m0(ulong * r, ulong x, ulong d, const n_div_precomp_t pre)
+ulong n_divrem_precomp_c0(ulong * r, ulong x, ulong d, const n_div_precomp_t pre)
+ulong n_divrem_precomp_c1(ulong * r, ulong x, ulong d, const n_div_precomp_t pre)
+ulong n_divrem_precomp_c1_bounded(ulong * r, ulong x, ulong d, const n_div_precomp_t pre)
+
+The remainder $x \bmod d$, and the quotient with the remainder stored in
+`*r`, with the same variants as the quotient functions.
+:::
+
+::: function
+ulong n_incsat(ulong x)
+
+Returns $x + 1$, or $x$ if $x = 2^{\bits} - 1$ (saturating increment).
 :::
 
 ## Divisibility {#divisibility}
@@ -498,6 +610,17 @@ ulong n_mulmod_precomp_shoup_rem_from_quo(ulong a_pr_quo, ulong n)
 Compute both the quotient $\lfloor aB/n \rfloor$ and the remainder
 $aB \bmod n$, as needed by `n_mulmod_and_precomp_shoup`. The second
 function recovers the remainder from a known quotient.
+:::
+
+::: function
+ulong n_mulmod_precomp_shoup_preinv(ulong a, ulong n, ulong ninv)
+void n_mulmod_precomp_shoup_quo_rem_preinv(ulong * a_pr_quo, ulong * a_pr_rem, ulong a, ulong n, ulong ninv)
+
+Same as `n_mulmod_precomp_shoup` and `n_mulmod_precomp_shoup_quo_rem`,
+given `ninv` from `n_preinvert_limb(n)` (the `ninv` of an `nmod_t`). They
+use multiplications instead of a hardware division: much faster where the
+division is slow (e.g. Skylake or Cascade Lake, and 64-bit ARM), about as fast
+on recent x86-64 processors. Require $a < n$; any $n \ne 0$.
 :::
 
 ::: function
@@ -694,15 +817,68 @@ already known to have no small factors.
 int n_ll_is_prime(ulong nhi, ulong nlo)
 
 Primality test for the two-limb integer $n = n_{hi} B + n_{lo}$ with
-$n_{hi} \ne 0$. Returns 1 (prime), 0 (composite) or $-1$ (unknown). The
-answer is always definite below about $2^{81}$ on 64-bit machines.
+$n_{hi} \ne 0$. Returns 1 (prime) or 0 (composite). Below the
+Sorenson-Webster bound $\psi_{13} \approx 3.3 \cdot 10^{24}$ (about
+$2^{81.5}$), and for every two-limb $n$ on 32-bit machines, the answer
+rests on the Sorenson-Webster bound alone [@SorWeb2016]. Above that bound,
+on 64-bit machines, it also relies on the generalized Riemann hypothesis for Dirichlet L-functions,
+which FLINT takes as proved ([](guide/correctness/guarantees#grh)).
 
 ::: details
-For $n$ up to about 81 bits, trial division is followed by a strong probable
-prime test with the first 13 primes as bases, which proves primality in this
-range [@SorWeb2016]. For larger $n$, trial division and a base-2 test are
-done and the function returns 0 or $-1$; use `fmpz_is_prime` for a proof.
-On 32-bit machines the function currently always returns $-1$.
+This is `n_ll_is_prime_sw`, followed for $n \ge \psi_{13}$ by
+`n_ll_is_prime_miller` when the base-2 test passes. See
+[](algorithms/number-theory/primality-miller).
+:::
+:::
+
+::: function
+int n_ll_is_prime_sw(ulong nhi, ulong nlo)
+
+As `n_ll_is_prime` for $n < \psi_{13} \approx 3.3 \cdot 10^{24}$, and for every
+two-limb $n$ on 32-bit machines. For larger $n$, does trial division and a
+base-2 strong probable prime test only, and returns 0 (composite) or $-1$
+(a base-2 strong probable prime). This is what callers that only need a
+probable prime test should use: it costs a few microseconds at most.
+
+::: details
+For $n < \psi_{13}$, trial division is followed by a strong probable prime
+test with the first 13 primes as bases, which proves primality in this
+range [@SorWeb2016].
+:::
+:::
+
+::: function
+int n_ll_is_prime_miller(ulong nhi, ulong nlo)
+
+Miller's primality test for the two-limb integer $n = n_{hi} B + n_{lo}$.
+Returns 1 (prime) or 0 (composite) for every two-limb $n$. The test is
+correct by the generalized Riemann hypothesis for Dirichlet L-functions,
+which FLINT takes as proved ([](guide/correctness/guarantees#grh)). On 32-bit machines this is the same as
+`n_ll_is_prime`.
+
+::: details
+$n$ is tested for being a strong probable prime to every prime base up to
+$(\ln n)^2$, about 450 to 1000 bases; no trial division is done. With
+AVX-512 IFMA, from 103 bits, the bases are spread over the threads given
+by `flint_get_num_threads`. See [](algorithms/number-theory/primality-miller)
+for why the bases suffice, the arithmetic and timings.
+:::
+:::
+
+::: function
+int n_ll_is_strong_probabprime2(ulong nhi, ulong nlo)
+int n_ll_is_strong_probabprime(ulong nhi, ulong nlo, ulong ahi, ulong alo)
+
+Test whether the odd two-limb integer $n = n_{hi} B + n_{lo}$ ($n_{hi} \ne
+0$) is a strong probable prime to base 2, respectively to base $a = a_{hi} B
++ a_{lo}$ with $0 \le a < n$. Returns 1 or 0; as for
+`fmpz_is_strong_probabprime`, $a \in \{0, 1, n - 1\}$ gives 1.
+
+::: details
+Two-word Montgomery arithmetic with 4-bit windows; for base 2 below about
+$2^{92}$ ($n_{hi} < B^{1/2}/12$), the "1.5-limb" Barrett arithmetic of
+`n_ll_small_2_powmod`, where the doublings cost almost nothing. Used by
+`n_ll_is_prime` and by `fmpz_is_strong_probabprime` for two-limb $n$.
 :::
 :::
 
@@ -1026,6 +1202,27 @@ directly when an `nmod_t` for $p$ is available.
 :::
 
 ::: function
+int n_ll_sqrtmod(nn_ptr r, ulong ahi, ulong alo, ulong nhi, ulong nlo)
+
+Square root of $a = a_{hi} B + a_{lo}$ modulo the odd two-limb prime $n =
+n_{hi} B + n_{lo}$ ($n_{hi} \ne 0$), for $0 \le a < n$, with the conventions
+of `flint_mpn_sqrtmod`: sets $(r, 2)$ to a square root and returns 1;
+returns 0, setting $r$ to zero, if the Jacobi symbol $(a/n)$ is $-1$
+(conclusive whether or not $n$ is prime), and $-1$ if the algorithm failed
+(for $n$ not prime, or, as for `flint_mpn_sqrtmod`, for a prime whose least
+quadratic nonresidue exceeds $2^{20}$, which is not known to occur). A
+returned root is always genuine.
+
+::: details
+Two-word Montgomery arithmetic: for $n - 1 = 2^s q$ with $q$ odd, a single
+exponentiation when $s \le 2$ ($a^{(n+1)/4}$, or Atkin's formula), and
+Tonelli–Shanks with a small nonresidue otherwise, which costs two
+exponentiations plus $O(s^2)$ products (`flint_mpn_sqrtmod` uses this
+function for two limbs when $s < 32$, and Müller's algorithm beyond).
+:::
+:::
+
+::: function
 slong n_sqrtmod_2pow(ulong ** sqrt, ulong a, slong exp)
 slong n_sqrtmod_primepow(ulong ** sqrt, ulong a, ulong p, slong exp)
 slong n_sqrtmodn(ulong ** sqrt, ulong a, n_factor_t * fac)
@@ -1131,6 +1328,17 @@ ulong n_randprime(flint_rand_t state, ulong bits, int proved)
 Returns a random prime with exactly `bits` bits, where
 $2 \le \mathit{bits} \le \bits$. The result is always a proved prime;
 the flag `proved` has no effect.
+:::
+
+::: function
+ulong n_randprime_mod(flint_rand_t state, ulong bits, ulong r, ulong m, int proved)
+
+A random prime (`proved` = 1) or probable prime (`proved` = 0) of
+`bits` bits congruent to $r$ modulo $m$, where $0 \le r < m$ and
+$\gcd(r, m) = 1$; an exception is thrown otherwise, or if there is no
+such prime (which can happen when $m$ is large relative to
+$2^{\mathit{bits}}$). For $r = 1$ these are the primes which split
+completely in the cyclotomic field of order $m$.
 :::
 
 ::: function

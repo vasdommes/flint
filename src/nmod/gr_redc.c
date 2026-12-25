@@ -189,20 +189,16 @@ _gr_nmod_redc_inv(ulong * res, const ulong * x, const gr_ctx_t ctx)
 static int
 _gr_nmod_redc_set_other(ulong * res, gr_ptr v, gr_ctx_t v_ctx, gr_ctx_t ctx)
 {
-    if (v_ctx->which_ring == GR_CTX_NMOD)
+    if (v_ctx->which_ring == GR_CTX_NMOD
+        && NMOD_CTX(v_ctx).n == GR_NMOD_REDC_N(ctx))
     {
-        if (GR_NMOD_REDC_N(ctx) != NMOD_CTX(v_ctx).n)
-            return GR_DOMAIN;
-
         res[0] = nmod_redc_set_nmod(((ulong *) v)[0], GR_NMOD_REDC_CTX(ctx));
         return GR_SUCCESS;
     }
 
-    if (v_ctx->which_ring == GR_CTX_NMOD_REDC || v_ctx->which_ring == GR_CTX_NMOD_REDC_FAST)
+    if ((v_ctx->which_ring == GR_CTX_NMOD_REDC || v_ctx->which_ring == GR_CTX_NMOD_REDC_FAST)
+        && GR_NMOD_REDC_N(v_ctx) == GR_NMOD_REDC_N(ctx))
     {
-        if (NMOD_CTX(ctx).n != GR_NMOD_REDC_N(v_ctx))
-            return GR_DOMAIN;
-
         ulong c = ((ulong *) v)[0];
 
         if (!GR_NMOD_REDC_IS_FAST(ctx))
@@ -287,6 +283,14 @@ _gr_nmod_redc_set(ulong * res, const ulong * x, gr_ctx_t FLINT_UNUSED(ctx))
 
 static int
 _gr_nmod_redc_ctx_fq_prime(fmpz_t res, gr_ctx_t ctx)
+{
+    fmpz_set_ui(res, GR_NMOD_REDC_N(ctx));
+    return GR_SUCCESS;
+}
+
+/* Z/nZ has n elements, whether or not n is prime */
+static int
+_gr_nmod_redc_ctx_cardinality_fmpz(fmpz_t res, gr_ctx_t ctx)
 {
     fmpz_set_ui(res, GR_NMOD_REDC_N(ctx));
     return GR_SUCCESS;
@@ -1887,6 +1891,7 @@ gr_method_tab_input __gr_nmod_redc_methods_input[] =
     {GR_METHOD_CTX_IS_INTEGRAL_DOMAIN,  GR_FUNCPTR_CAST _gr_nmod_redc_ctx_is_field},
     {GR_METHOD_CTX_IS_FIELD,            GR_FUNCPTR_CAST _gr_nmod_redc_ctx_is_field},
     {GR_METHOD_CTX_FQ_PRIME,    GR_FUNCPTR_CAST _gr_nmod_redc_ctx_fq_prime},
+    {GR_METHOD_CTX_CARDINALITY_FMPZ, GR_FUNCPTR_CAST _gr_nmod_redc_ctx_cardinality_fmpz},
     {GR_METHOD_CTX_FQ_DEGREE,   GR_FUNCPTR_CAST gr_generic_ctx_fq_degree_prime_field},
     {GR_METHOD_CTX_FQ_ORDER,    GR_FUNCPTR_CAST gr_generic_ctx_fq_order_prime_field},
     {GR_METHOD_FQ_PTH_ROOT,     GR_FUNCPTR_CAST _gr_nmod_redc_set},

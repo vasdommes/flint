@@ -343,6 +343,17 @@ ring.
 :::
 
 ::: function
+int gr_ctx_cardinality_fmpz(fmpz_t res, gr_ctx_t ctx)
+
+Sets `res` to the number of elements of the structure. Returns
+`GR_DOMAIN` if it is known to be infinite, and `GR_UNABLE` if that is not
+known or if the count cannot be computed. The default implementation
+answers for finite fields and residue rings (where it is
+`gr_ctx_fq_order`); structures built on them, such as the group of points
+of an elliptic curve ([](gr_ec)), implement it themselves.
+:::
+
+::: function
 truth_t gr_ctx_is_exact(gr_ctx_t ctx)
 truth_t gr_ctx_is_canonical(gr_ctx_t ctx)
 
@@ -618,8 +629,9 @@ Sets `res` to the value of the expression `x`, parsed by
 `gr_generic_set_str` unless the ring overrides it. Expressions may use
 integer and decimal literals (`2.5e-3`, converted with
 `gr_set_fmpz_10exp_fmpz`), `+ - * / ^`, parentheses, the generators of
-the ring and its base rings by name, the constants `pi`, `i`, `inf` and
-`nan`, functions such as `sqrt`, `exp`, `log` and `gamma`, ball
+the ring and its base rings by name, the constants `pi`, `i`, `inf`,
+`nan`, `euler` and `catalan`, functions such as `sqrt`, `exp`, `log`,
+`gamma`, `erf` and `modular_j`, ball
 notation `m +/- r`, and `O(x^n)` in series rings; see
 `gr_generic_set_str_expr`. Returns `GR_UNABLE` if the string cannot be
 parsed and propagates the status of the arithmetic (for example
@@ -1045,6 +1057,22 @@ of $\mathbb{C}$.
 :::
 
 ::: function
+int gr_abs2(gr_ptr res, gr_srcptr x, gr_ctx_t ctx)
+
+Sets `res` to the squared absolute value $|x|^2$: $x \bar{x}$ in a
+subring of $\mathbb{C}$, which stays in the ring and needs no square
+root (unlike `gr_abs`), and $x^2$ in an ordered ring. Numerical
+algorithms that only compare or scale by magnitudes should use this
+rather than `gr_abs`.
+
+::: details
+The default method (`gr_generic_abs2`) squares the result of `gr_abs`;
+the real and complex floating-point and ball rings, `fmpzi`, `qqbar`
+and the generic complex rings compute a sum of squares directly.
+:::
+:::
+
+::: function
 int gr_i(gr_ptr res, gr_ctx_t ctx)
 
 Sets `res` to the imaginary unit $i$; `GR_DOMAIN` in real rings.
@@ -1113,6 +1141,51 @@ truth_t gr_abs_gt(gr_srcptr x, gr_srcptr y, gr_ctx_t ctx)
 Return the truth of $x \le y$, $x < y$, $x \ge y$, $x > y$ and of the
 same relations between $|x|$ and $|y|$. They call `gr_cmp` or
 `gr_cmpabs` and return `T_UNKNOWN` if it fails.
+:::
+
+::: function
+int gr_sgn_re(int * res, gr_srcptr x, gr_ctx_t ctx)
+int gr_sgn_im(int * res, gr_srcptr x, gr_ctx_t ctx)
+
+Set `*res` to the sign ($-1$, $0$ or $1$) of the real part or of the
+imaginary part of $x$. In a real ring the real part is $x$ and the
+imaginary part is 0.
+:::
+
+::: function
+int gr_cmp_re(int * res, gr_srcptr x, gr_srcptr y, gr_ctx_t ctx)
+int gr_cmp_im(int * res, gr_srcptr x, gr_srcptr y, gr_ctx_t ctx)
+int gr_cmpabs_re(int * res, gr_srcptr x, gr_srcptr y, gr_ctx_t ctx)
+int gr_cmpabs_im(int * res, gr_srcptr x, gr_srcptr y, gr_ctx_t ctx)
+
+Set `*res` to $-1$, $0$ or $1$ according to the order of
+$\operatorname{Re}(x)$ and $\operatorname{Re}(y)$, of
+$\operatorname{Im}(x)$ and $\operatorname{Im}(y)$, of
+$|\operatorname{Re}(x)|$ and $|\operatorname{Re}(y)|$, and of
+$|\operatorname{Im}(x)|$ and $|\operatorname{Im}(y)|$. Unlike `gr_cmp`,
+these are defined for all complex numbers; together with `gr_cmpabs`
+they correspond to `qqbar_cmp_re`, `qqbar_cmp_im`, `qqbar_cmpabs_re`,
+`qqbar_cmpabs_im` and `qqbar_cmpabs`.
+
+The generic implementations compute the parts with `gr_re` and `gr_im`
+and compare them with `gr_cmp` or `gr_cmpabs` (in an ordered ring they
+compare the elements themselves). Types overload them when the parts
+are stored or bounded separately (`fmpzi`, `acb`, `acf`, the generic
+complex rings, where the comparison is done in the ring of the parts)
+or when the answer can be had without the parts: `qqbar` compares
+enclosures of the two numbers before any exact computation, and the
+`tca` fields compare enclosures, use the conjugation map of the field,
+and otherwise take the sign of one part of $x - y$
+([](algorithms/exact/tower-real-fields#cmp-parts)). The status is
+`GR_UNABLE` when the order is not decided (overlapping balls).
+:::
+
+::: function
+truth_t gr_is_real(gr_srcptr x, gr_ctx_t ctx)
+
+Whether $x$ is a real number: always in an ordered ring, and otherwise
+whether $\operatorname{Im}(x) = 0$ (the generic implementation tests
+`gr_im` with `gr_is_zero`).
 :::
 
 ::: function
@@ -1618,6 +1691,17 @@ consistency of the type variants (`_ui`, `_si`, `_fmpz`, `_fmpq`,
 roots, ordering, GCD, LCM and factorisation when the ring is a unique
 factorisation domain, vector operations, dot products and classical
 matrix multiplication. Throws an exception on the first failure.
+:::
+
+::: function
+void gr_test_additive_group(gr_ctx_t R, slong iters, int test_flags)
+
+Tests `R` as an additive group, for a structure that is not a ring (the
+points of an elliptic curve, for example): conversions and printing,
+`gr_zero`, `gr_neg`, associativity, commutativity and aliasing of
+`gr_add`, `gr_sub` against `gr_neg` and `gr_add`, and the action of
+$\Z$ through `gr_mul_two`, `gr_mul_ui`, `gr_mul_si`, `gr_mul_fmpz` and
+`gr_mul_2exp_si`. Throws an exception on the first failure.
 :::
 
 ::: function
